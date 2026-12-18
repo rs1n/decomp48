@@ -57,17 +57,26 @@ Disassemble the entry NAME found in data/symbols.gx.
 
 FORMAT SPECIFICATIONS
 ------------------------------------------------------------------------
-r  RPL word or RPL object
-c  SATURN assembly code
-L  Library (non-prologued)
-h  Library hash table (usually not needed)
-l  Library link table (usually not needed)
 
-x  hexadecimal (x3 would generate CON(3) #hhh)
-y  relative offset (y5 means 5 nibbles are an offset)
-a  ASCII (a5 means 5 ASCII letters from the next 5*2=10 nibbles)
-g  GROB (8g2 means every 2 nibbles represents a row of pixels, for 8 rows)
-p  ROMPTR
+r - RPL word or RPL object
+
+c - SATURN assembly code
+
+L - Library (non-prologued)
+
+h - Library hash table (usually not needed)
+
+l - Library link table (usually not needed)
+
+x - hexadecimal (x3 would generate CON(3) #hhh)
+
+y - relative offset (y5 means 5 nibbles are an offset)
+
+a - ASCII (a5 means 5 ASCII letters from the next 5*2=10 nibbles)
+
+g - GROB (8g2 means every 2 nibbles represents a row of pixels, for 8 rows)
+
+p - ROMPTR
 
 These format specifiers are essentially the same as those used by SADHP. This
 means that the formats, symbols, and comments files should be cross-compatible
