@@ -1,0 +1,1129 @@
+C4699:( 7:#score 6:hxs_par 5:hxs_tiles )
+C469E:( 4:hxs_sprite 3:$700 2:$200 1:GROB )
+
+C5B05:turn off anns
+C5B11:A.A -> data of 1st img
+C5B17:R0.A = addr of 1st img's data
+C5B1D:2*34*64 nibs (2 images)
+C5B24:C.A -> end of 2nd img
+C5B26:R1.A -> 3-nib offsets table
+C5B2C:D1 -> dstk2: grob
+C5B2F:A.A = ->grob
+C5B39:skip prlg,len,w,h
+C5B3B:even addr?
+C5B42:no, then make it so
+C5B44:R2 -> grobdat
+C5B4A:D1 -> 1st grob layer
+C5B4D:34*56
+C5B5B:copy stk disp
+C5B62:34*8
+C5B70:copy menu disp
+C5B77:D1 -> 2nd grob layer
+C5B85:2nd copy of stk
+C5B9A:2nd copy of menu
+C5BA1:allow all keys
+C5BB0:all disp rows (0-63)
+C5BB7:preserve DON and M32 bits
+C5BBB:full screen LINECOUNT
+C5BBE:C.A = (136*64)/(4*8) - 1
+C5BC5:D.A = num of 4x8 blocks - 1
+C5BC7:get addr of cur offset
+C5BCD:D1 -> cur offset
+C5BD0:A.A -> next 3-nib offset
+C5BD6:save new offset addr
+C5BDE:A.A = num of bytes to skip
+C5BE2:convert to nibble count
+C5BE4:get 1st data layer
+C5BEA:add offset to pixels
+C5BEC:D0 -> new src addr
+C5BEF:RSTK1 = -> layer1 src
+C5BF1:C.A -> 1st grob layer
+C5BF7:add same pixel offset
+C5BF9:D1 -> new target addr
+C5BFC:RSTK1 = dest; RSTK2 = src
+C5C02:34*64 = full scr skip
+
+C5C30:do next 4x8 block
+C5C4E:wait for no keys
+C5C53:reset display
+C5C75:16-4
+
+C5C96:1st layer in grob
+C5CB4:offset to 2nd layer
+C5CC4=Refresh one frame; if near bottom of previous frame then finish and start
+C5CC4=next frame. Stop when 16 rows remain and return set up subsequent frame.
+C5CC4:lower 2-bit mask
+C5CC7:D1 -> high nib of LINECOUNT
+C5CD3:drawing rows 0-15?
+C5CD6:yes, so finish
+C5CD8:drawing rows 17-63?
+C5CE3:keep drawing
+C5CE5:RTN and prep new loc.
+
+C5CF1=Game program's stack diagram
+C5CF1=7:#score
+C5CF1=6:hxs_par
+C5CF1=5:hxs_tile
+C5CF1=4:hxs_sprite (16x16 pixels, or 16 rows x 4 nibs)
+C5CF1=3:$map (700 nibbles)
+C5CF1=2:$vars (200 nibbles)
+C5CF1=1:GROB (256 x 128)
+C5CF1=Notes:
+C5CF1=$var is #200 in length and we are guaranteed a window of #100 nibbles at
+C5CF1=an address ending in #00: (addr_to_mid_of_$var) & #FFF00
+C5CF1=hxs_par = [s][k5][k4][k3][k2][k1][hi-score (5 nibs)]
+C5CF1=      s = 0/1 (1 to disable)
+C5CF1= k1..k5 = [right][left][jump][stats][???]
+C5D01:R3 = ->dstk1: grob
+C5D21:S/SX? (ST6=0)
+C5D2C:G/GX? (ST6=1)
+C5D33:not HP48, exit
+C5D47:turn off anns
+C5D5D:D0,D1 -> dstk1
+C5D60:D0 -> dstk2: $var
+C5D63:A.A -> $var
+C5D66:C.A = 10 + 512/2
+C5D6F:R4 -> midway into $var
+C5D78:D0 -> var25
+C5D7C:C.A -> grob
+C5D7F:skip prlg, len, h, w
+C5D8B:var25 = ->grobdat
+C5D8E:D1 -> dstk3: $map
+C5D94:C.A -> $mapdat
+C5D9E:var55 = ->$mapdat
+C5DA1:D1 -> dstk4: sprites
+C5DA7:C.A -> spritedat
+C5DAD:D0 -> var20
+C5DB1:var20 = ->spritedat
+C5DB4:D1 -> dstk5: tiles
+C5DBA:D1 -> tiles, C.A -> dstk5
+C5DBD:RSTK1 = ->dstk5
+C5DBF:skip prlg, len
+C5DC5:D0 -> var02
+C5DC9:var02 = max level + 1
+C5DCE:D1 -> dstk5
+C5DD1:D1 -> dstk6: gamepar
+C5DD4:C.A -> gamepar
+C5DD7:skip: prlg, len, score
+C5DDD:D0 -> var19
+C5DE1:var19 = ->usrbtns
+C5DE4:D1 -> dstk7: curscore
+C5DEA:C.A -> curscore
+C5DF0:D0 -> var30
+C5DF4:var30 = ->curscore
+C5DFF:var00 = 00
+C5E08:var1E = 0
+C5E10:var10 = 00
+C5E17:var04 = 0
+C5E1F:var06 = 0
+C5E27:var4F = 0
+C5E32:var13 = 3
+C5E44:var6E = timers
+
+C5EC9:C.B = [ R L J S ? ]
+C5ECC:status not pressed?
+
+C5F14:get base addr of vars
+C5F25:restore timers
+C5F30:D1 -> curscore
+C5F33:D0 -> var35 (score)
+C5F3D:write score to BINT
+C5F40:convert to DEC
+C5F50:D1 -> usrbtns in gamepar
+C5F53:old score 5 nibs back
+C5F56:get old high score
+C5F59:cur. score too low?
+C5F5E:update high score
+
+C5FE1:var13 = lives
+
+C5FF0:still have lives?
+C5FF5:nope, game over
+
+C6020:no ON btn?
+C6029:player quits
+
+C603D:var17 = 00
+C6040:no keys?
+
+C6057:D1 -> usrkeys
+
+C6045:no right shift?
+C6050=Checks if user-specified keys have been pressed and sets 5 bits
+C6050=to denote if the corresponding 5 game keys have been pressed.
+C6050=   bit4   bit3   bit2   bit1   bit0
+C6050=[ right   left   jump  status  ???  ]
+C6061:5 keys to check
+C6064:C.0 = btn row
+C606B:P = btn row
+C606F:bit mask
+C607A:skip set-bit?
+C607F:set bit
+C6082:shift 1 bit left
+C6085:btns--
+C6088:next btn
+C608B:undo last shift
+C6099:var17 = game btns down
+C609E:clear KEYSTATE
+C60A8:have btns?
+C60AD:no; exit
+
+C60B1=Scans keyboard for right-shifted direction buttons to adjust
+C60B1=camera position. Boundaries seem to be offsets relative to
+C60B1=main char.
+C60B1= nib  bit3  bit2  bit1  bit0
+C60B1=  C  [    ][    ][    ][ B  ]
+C60B1=  B  [ C  ][ D  ][ E  ][ F  ]
+C60B1=  A  [PRG ][CST ][VAR ][ up ]
+C60B1=  9  [NXT ][STO ][EVAL][ << ]
+C60B1=  8  [down][ >> ][COS ][TAN ]
+C60B1=  7  [SQRT][y^x ][1/x ][ENTR]
+C60B1=  6  [+/- ][EEX ][DEL ][ <- ]
+C60B1=  5  [ a  ][SIN ][ 7  ][ 8  ]
+C60B1=  4  [ 9  ][ /  ][ LS ][MTH ]
+C60B1=  3  [ 4  ][ 5  ][ 6  ][ *  ]
+C60B1=  2  [ RS ][ A  ][ 1  ][ 2  ]
+C60B1=  1  [ 3  ][ -  ][ '  ][ 0  ]
+C60B1=  0  [ .  ][SPC ][ +  ][ ON ]
+
+C60B1:[ .   SPC  +    ON  ]
+C60B4:[ 3   -    '    0   ]
+C60B7:[ RS  A    1    2   ]
+C60BA:[ 4   5    6    *   ]
+C60BD:[ 9   /    LS   MTH ]
+C60C0:[ a   SIN  7    8   ]
+C60C3:[+/-  EEX  DEL  <-  ]
+C60C6:[SQRT y^x  1/x  ENTR]
+C60C9:no direction btns?
+C60CE:D0 -> var40
+C60DA:mask lower 6 bits
+C60D8:B.A = var40 (cam pos?)
+C60E4:D.A = var40[0:5] = x
+C60ED:B.0 = var40[6:11] = y
+C60EF:right arrow?
+C60F6:min 4 nibs
+C6105:down arrow?
+C610C:min 16 pixels
+C611C:left arrow?
+C6123:max 26 nibs
+C6132:up arrow?
+C6139:max 40 pixels
+
+C6157:RSTK = var14 (initially #800)
+C615E:C.A = #00004
+C6165:A.A = 4
+C616B:C.A = 20
+C616D:A.A -> dstk1: grob
+C6175:D0 -> dstk5: hex_tile
+C617B:D0 -> hex_tile
+C617E:D0 -> tiledat
+
+C6185=ST0 facing left/right
+C6185=ST1 anim wrapped, column step due
+C6185=ST2 used for jump phases and landing tests; starts at ST2=0
+C6185=  D.X   = var0D (Willy's coords)            * 1 row == 1 tile
+C6185=                                            * Willy is 2 tiles tall
+C6185=  D1    = map tile at (row+2, col)          * tile under his feet
+C6185=  if var10 == 1:  -> DoJump (L_C651C)       * jumping
+C6185=
+C6185=  * ---- not jumping ----
+C6185=  if var05 == 0:                            * tile-aligned: look at the floor
+C6185=      for each feet tile that is 5: crumble it (L_C68A9)
+C6185=      kill if a feet tile is 3 or 6 (L_C661D)
+C6185=      floor = feet tiles with 8 and F treated as air (L_C664B)
+C6185=      if floor is solid:  -> FallCheck      * land
+C6185=  * air, or aligned over empty tiles:
+C6185=  if var10 != 1 -> L_C623C: start or continue a fall
+C6185=FallCheck / L_C62CC                          * grounded: read the keys
+C6185=  var10 = 0
+C6185=  conveyor under feet injects a left or right key
+C6185=  var1E = table[var1E + 4*L + 8*R]
+C6185=  if jump key: var11 = 0, var10 = 1
+C6185=L_C6380 -> horizontal movement
+C6185=L_C677F -> draw Willy
+
+C61A0:A.XS = y, A.A = y*16*16
+C61A5:A.A = y*32
+C61AA:A.A = tile map offset
+C61AC:C.A = #300 - #40
+C61BD:D1 -> (row+2)
+C61C0:vertical state
+C61CB:not jumping?
+C61E4:crumbling tile
+C61EC:do crumble
+C61F3:check adjacent
+C620C:check death tiles
+C6210:check type 8/F
+
+C6249:airborne?
+C624E:start jump, var10 = 2
+
+
+C62CC=keys = var17 >> 1                 * drop bit0; nibble = [R L J S]
+C62CC=if either feet tile is 4:         * conveyor
+C62CC=    keys |= (var49 bit 7 ? 8 : 4)     * virtual Right or Left
+C62CC=keys &= ~(J|S)                    * keep only the direction bits
+C62CC=index = var1E + keys              * keys is 0, 4 (L), 8 (R) or 12 (both)
+C62CC=var1E = TABLE[index & 15]         * TABLE = 0101 1313 2020 0123
+C62CC=---------------------------------------------------------------------
+C62CC=    Keys     |   var1E    |
+C62CC=(bit value)  | 0  1  2  3 |    Description
+C62CC=---------------------------------------------------------------------
+C62CC=none  (0)      0  1  0  1      clear the walk bit, keep the facing
+C62CC=
+C62CC= L    (4)      1  3  1  3      already facing left: walk left (3);
+C62CC=                               otherwise turn to face left (1)
+C62CC= R    (8)      2  0  2  0      already facing right: walk right (2);
+C62CC=                               otherwise turn to face right (0)
+C62CC=both (12)      0  1  2  3      unchanged
+C62D7:get game btns
+C62DA:discard 5th btn
+C62DF:B.0 = [R L J S]
+
+C6360:A.0 = [R L J S ?]
+C6364:no jump?
+C651C=Jump handler
+C651C=var11 is used to compute dy during jump. dy = (var11 >> 1) -4 which
+C651C=gives delta values of -4 -4 -3 -3 -2 -2 -1 -1 0 0 1 1 2 2 3 3 4 4
+C651C=var07 = var05 + dy : if var07 in 0..7 then still in same tile row
+C651C=otherwise check above or below
+
+C661D=Death tiles (3 and 6)
+C664B=Key tile 8 (mark safe/passable)
+C6667=Portal tile F (mark safe/passable)
+C668D=Check above Willy's head; CS = hit head CC = ok
+C668D:tilemap row--
+C669C:tile 2 = impassable
+C66AC:tilemap row++
+C645E=Wall (tile 2) check
+C645E:get tile offset
+C6474:tile-aligned?
+
+C66BA=Portal check (four checks in var60, var62, var64, var66)
+C66BA=Seems like the engine allows for warping to different levels
+C66BA=based on the values of var60, var62, var64, and var66. In
+C66BA=theory, these variables contain level values. When Willy
+C66BA=touches the portal at any of the corners, it would teleport him
+C66BA=to the level corresponding to that corner. However, every map
+C66BA=uses #FF so the portal mechanics are never in play.
+
+C677F=Draw Willy where ST1=0 means copy top to bottom and ST1=1 means
+C677F=copy from bottom to top. Background grob at Willy's location is
+C677F=saved at 64-nibble block at varB0.
+C678E:C.P = anim frame
+C67A1:face left (4-7)
+C67AA:sprite offset
+C67AC:var20 = ->spritedat
+C67B3:A.A -> frame bitmap
+C67BE:var0D = Willy's coords
+C67D6:var05 = dy offset
+C67EB:var25 = ->grobdat
+C67F4:var08 = addr Willy last drawn
+C6804:varB0 = 16x16 BG at Willy
+C682A:bottom row
+C6848:16 rows (count up)
+C684B=Restore old BG to old position, save new BG to varB0 region, and
+C684B=OR in sprite data to write into new grob position.
+C6878:top to bottom?
+C687D:D0 net change: -4
+C6892:move back 4 nibs
+
+C68A9=Handle crumbling tiles
+
+C694B:D1 -> $mapdat + #300
+C694E:skip Willy data
+C6951:skip ramp data
+C6956:8-1 guardian records
+C695F:use guardian?
+C6964:skip current record
+C696A:check next
+
+C696F=Coarse test whether guardian is close to Willy's location. If so
+C696F=set ST4 and run L_C7172. The point of this routine is likely to
+C696F=prevent guardian, Willy, and BG pixels from getting mixed up and
+C696F=making erase/redraw much harder that mere AND NOT or OR operations.
+C696F=It also makes it much easier to do pixel collision testing.
+C6972:B.P = speed
+C6975:D1 -> x col
+C697E:A.B = x col
+C6985:C.A = [0][0][yrow][xhi][xlow]
+C698C:A.X = [yrow][xhi][xlow]
+C69CF=Shift speed divider left. If high bit was a one, we put it back at
+C69CF=the lowest bit (for circular rotation) and go futher into guardian
+C69CF=handler routine. If high bit was 0, we skip actions for this "frame".
+C69D2:C.P = speed divider
+C69D5:shift left
+C69D8:pushed off high bit?
+C69DF:no, exit
+C69E7:put bit back at bit0
+C69EA:update rotation nibble
+C69F3:A.P = type
+C69F7:cap to max of 8-1
+C6A02:A.A = jump table offset
+C6A08:type 0: left/right
+C6A0E:type 1: up/down
+C6A14:type 2: falling (Skylab)
+C6A1A:type 3-7: not implemented
+
+C6A47=Horizontal Guardian handler; 8 frames for asymmetric sprites
+C6A47=ST0: 0=no frame wrapping, 1=framed wrapped (column step)
+C6A47=Frames 0->3 face left (ST1=0), frames 7->4 face right (ST1=1)
+C6A47=nib5=flags : bit0=ST2, bit1=ST3
+C6A47=ST2=0: use frame as stored
+C6A47=ST2=1: ST3=0: bit2 cleared, frames 0-3 only, either direction
+C6A47=       ST3=1: bit2 set, frames 4-7 only, either direction
+C6A47=Each sprite is 16 x 4 nibbles, 8 sprites per bank with some banks
+C6A47=split in half for two symmetric guardians per ST2 and ST3
+C6A47=-----------------------------------------------------------------------
+C6A47=ST0 = 0                                  * ST0: a column step
+C6A47=ST1 = 0                                  * ST1: frame >= 4
+C6A47=R1 = D1 (record + 2)
+C6A47=R2 = var20 + (G[3..4] + 1) * 16*4*8      * bank base
+C6A47=flags = G[5..6]:  ST2 = bit 0,  ST3 = (ST2 and bit 1)
+C6A47=B.S = G[6]                               * old frame
+C6A47=B.A = old screen address from G[7..10]
+C6A47=D.A = G[11..14]                          * [right bound][left bound]
+C6A53:R1 = record + 2
+C6A5E:C.B = spr. index
+C6A61:skip Willy's bank
+C6A64:D1 -> flags
+C6A6B:index*16*4*8
+C6A74:C.A -> sprite base
+C6A76:R2 = bank base
+C6A7E:A.B = [frame][flags]
+C6A81:assume all frames
+C6A8B:split sprite bank
+C6A8E:assume frames 0-3
+C6A98:use frames 4-7
+C6A9B:drop flags
+C6AA1:B.S = old frame
+C6AAB:C.A = [0][y][y][x][x]
+C6AB2:x in nibbles
+C6AB4:C.A = y*8*16*16
+C6ABB:C.A = y*8*16*4
+C6ABD:A.A = nibble offset
+C6AC6:A.A = grob addr of guard
+C6AC8:B.A = backup
+C6AD1:D1 -> guard coords
+C6AD4:D.A = bounds
+C6ADB:A.P = old frame
+C6AE2:left facing?
+C6AE7:right facing
+C6AF5:no 7,6,5,4->7 wrap?
+C6AFA:wrapped
+C6B05:no 0,1,2,3->0 wrap?
+C6B0A:wrapped
+C6B0D:C.P bit2 = 0-3/4-7 mask
+C6B10:A.P = new frame
+C6B16:C.A = guard coords
+C6B1F:facing left?
+C6B24:xcol += 1
+C6B29:D.B right bound
+C6B2B:within bounds?
+C6B30:cap xcol
+C6B33:face left
+C6B36:frame 0
+C6B3D:xcol -= 1
+C6B40:left tile map
+C6B43:within bounds?
+C6B48:clamp xcol
+C6B4B:face right
+C6B4E:frame 7
+C6B54:save xcol
+C6B57:D1 -> frame (nib6)
+C6B5A:save new frame
+C6B5E:immediate draw?
+C6B63:D1 -> next record
+C6B66:do next guardian
+C6B6A:use framse as-is?
+C6B6F:assume lower set (0-3)
+C6B79:use upper set (4-7)
+C6B82:A.A *= 4*16
+C6B84:D.A = new coords
+C6B86:C.A = sprite base
+C6B8E:D1 -> new sprite pixels
+C6B96:A.P = old frame
+C6B99:use frame as-is?
+C6B9E:assume lower set (0-3)
+C6BA8:use upper set (4-7)
+C6BB1:A.A *= 4*16
+C6BB3:NOTE: C.A = sprite base
+C6BB5:A.A,R2 -> old sprite pixels
+C6BCD:D.A = coords as nib offset
+C6BD6:C.A -> new grob loc.
+C6BD8:D0 -> new grob loc.
+C6BDB:16 pixels
+C6BE6:same grob loc?
+C6BEB:shift right?
+C6BF0:shifted left
+C6BF8=Same address (animation only). Use 4-nibble window at new address.
+C6BF8=Erase old row with AND NOT, then OR new row.
+C6BF8=D1 -> new sprite, D0 -> grob, B.A -> old sprite
+
+C6C3F=New address lower (moved left 2 nibbles). Use 6-nibble window at
+C6C3F=new address. Shift old row left 2 nibbles, erase, then OR new
+C6C3F=nibbles at 0-3
+
+C6C8F=New address higher (moved right). D0 moved back 2 nibbles to old
+C6C8F=address. Old row erased at nibbles 0-3; new row (shifted 2 nibs)
+C6C8F=gets OR'd in.
+
+C6CF6=Vertical Guardian handler
+C6CF6=if ST2 or not ST3:                 * normal bounce
+C6CF6=        use ST1 to choose the direction
+C6CF6=else:                              * ST2 = 0 and ST3 = 1 (Eugene)
+C6CF6=        if var6D == 0 (no keys left):  go down regardless of ST1
+C6CF6=        else:                          bounce
+
+C6D80:B.A = old grob addr
+
+C6DD0=up   (ST1 = 1):  y = y - step
+C6DD0=                 if y borrowed
+C6DD0=                 or y < top limit:    turn at the top limit
+C6DD0=down (ST1 = 0):  y = y + step
+C6DD0=                 if bit 7 of y is set (y >= 128)
+C6DD0=                 or y > bottom limit:  turn at the bottom limit
+C6DD0=turn:  y = the limit that was hit;  toggle bit 3 of G[5]
+C6DD0=else:  G[9..10] = y
+
+C6E1E:immediate draw?
+
+C6E4A=Compute new sprite address for D1 using frame value in A.P
+
+C6E87=Compute new grob address for D0 using frame value in A.P
+C6E87=In  : A.P = new frame, B.A -> old grob, C.A -> sprite bank
+C6E87=Cont: A.A = old grob addr, B.A -> old frame's sprite data
+C6E87=      D0 -> new grob addr, A.S = 0 (row counter)
+C6E87=Drawing either uses in-place routine from GuardLR or picks
+C6E87=between drawing top-down or bottom-up
+
+C6EC8=Draw routine for rising; draws top-down
+
+C6F3E=Draw routine for falling; draws bottom-up
+
+C6FDC=Falling Gaurdian handler (seen in Skylab level)
+C6FDC=y = y + G[12]                         * fall speed in pixels
+C6FDC=tile = map[ (y >> 3) + 2 ][ x ]       * the two tiles x and x+1,
+C6FDC=                                      * two rows below the top
+C6FDC=if both are 0 (air):   keep falling
+C6FDC=else:                  y = y & ~7     * rest on the tile boundary
+C6FDC=                       G[5] bit 3 = 1 (start exploding)
+C6FDC=Only checks if tile type 0 is underneath, so in theory even a
+C6FDC=key tile or invisible portal could stop the fall. Borrows draw
+C6FDC=routine from vertical guardian when falling, or from horizontal
+C6FDC=guardian (in-place branch) when exploding.
+
+C709D:air below?
+C7064:do explosion
+C70C9:immediate draw?
+
+C7110=Explosion phase
+C7110=frame = frame + 1
+C7110=if frame < 8:   G[6] = frame                   * shows frames 1..7
+C7110=else:           clear the exploding bit; G[6] = 0
+C7110=                y = 0                          * back to the top
+C7110=                x = (x + 2 * G[11]) & 31       * respawn x shift,
+C7110=                                               * wraps at 32 cols
+
+C7172=Set nib1 in guardian record to flag that they are near Willy. Then
+C7172=erase them. With ST4=1, they will be drawn later. Flag nibble (5):
+C7172=Type 0: bit0=ST2, bit1=ST3 when ST2=1
+C7172=Type 1: bit0=ST2, bit1=ST3, bit3=ST1 (up)
+C7172=Type 2: bit3=ST1 (explode)
+C7172=Guardians that use only 4 frames rely on ST3 to determine if their
+C7172=sprites are in the first half (ST3=0) or second half (ST3=1) of the
+C7172=sprite bank.
+C7172:D1 -> nib1 (near)
+C7178:set near flag
+C717C:D1 -> spr. index
+C7184:skip Willy's sprite
+C7187:D1 -> flags
+C718E:offset = index*16*4*8
+C7190:sprite addr
+C7197:C.A -> sprite
+C719B:A.B = [frame][flags]
+C719E:frames 0-7 only
+C71A3:8-frame sprite?
+C71AA:assume 0-3
+C71AF:first half?
+C71B6:second half
+C71BB:A.A = frame*16
+C71C0:A.A = frame*16*4
+C71C2:C.A -> sprite'
+C71C4:D1 -> xcol
+C71C9:A.A = [0][ypx][ypx][col][col]
+C71CD:D1 -> sprite'
+C71D0:D.A -> guard nib7
+C71E2:A.A = grob offset
+C71E8:C.A -> grobdat
+C71ED:D0 -> grob loc. of guard
+C71F0:16 rows of pixels
+C71FD:AND NOT to erase
+C7222:restore D0
+C7227:D1 -> nib7
+C722A:continue handler
+
+C7230=Check if Willy and guardian collide; uses a jump table but they
+C7230=all use the same collision logic.
+C7245:D1 -> proximity nib
+C724A:8-1 guardians
+C7253:not close?
+C725A:clear proximity
+C7268:guardian active?
+C7270:next proximity nib
+C7276:next guardian
+C7279:all done
+C7280:A.P = type
+C7284:type 0-7 only
+C72C6:D1 -> bank index
+C72CB:C.B = bank index
+C72CE:skip Willy's bank
+C72D8:C.A = bank offset
+C72DE:A.A -> spritedat
+C72E1:C.A -> guardian bank
+C72E3:B.A -> guardian bank
+C72E7:A.B = [frame][flag]
+C72EA:use all frames?
+C72F1:assume frames 0-3
+C72FD:use frames 4-7
+C7302:drop flag nib
+C730A:C.A = guard coords
+C7312:A.A *= 16*4
+C7316:D1 -> sprite
+C7329:D.A = grob offset
+C7334:D0 -> guard in grob
+C7337:16 rows
+C733A:4 nibbles/row
+C7343:D.WP = scr grob
+C734E:no collision?
+C7353:collided
+C7359:grob + guardian
+C7373:loop 16 rows
+C7378:no collision?
+
+C7399=Conveyor handler
+C739E:B.S = 1
+C73AE:var49 = conveyor
+C73B5:D.B = [dooo][oooo]
+C73B7:var4B = conveyor offset
+C73BF:B.X = [yyyy][000x][xxxx]
+C73C1:var4E = conveyor phase
+C73C9:D.S = old anim phase
+C73D3:wrap 7 -> 0
+C73DA:save new anim phase
+C73E1:A.B = var49 (for dir)
+C73E9:D.B = length
+C73F0:spare copy
+C73F3:ST0 = direction bit
+C7400:A.A = ->tiledat
+C7406:conveyor bitmap offset
+C7421:C.A = row*8*64
+C743C:D0 -> conveyor in grob
+C743F:8-1 repetitions
+C7442=Fill A.W with the same bit pattern from the top of the conveyor
+C7442:top of conveyor
+C7454=Shift A.W to align with the old phase; if ST0=0 then shift to
+C7454=left (which moves pixels to the right); otherwise shift right
+
+C7472=First pass draws the top of the moving "belt"
+C7472=C.B = 7
+C7472=while D.B >= 7:
+C7472=       D.B = D.B - 7
+C7472=       write 14 nibs of A at D0  * 7 tiles
+C7472=       D0 = D0 + 14
+C7472=if D.B != 0:                     * L_C7490: the remainder,
+C7472=                                 * 1 to 6 tiles
+C7472=       P = 2*D.B - 1
+C7472=       write A.WP at D0          * 2*D.B nibbles
+C7472=B.S = B.S - 1
+C7472=return if borrow                 * RTNC: finished the 2nd pass
+
+C74AE=Prepare for second pass; essentially the same but handles the
+C74AE=lower portion of the "belt"
+C74AE=Restore lower 4 nibbles of D to before (two copies of length)
+C74AE=ST0  = not ST0                   * the other direction
+C74AE=D1   = D1 + 4                    * bitmap byte two rows down (row 2)
+C74AE=A    = #80                       * and the scr addr of pass 1 + #80:
+C74AE=GOTO L_C7438                     * two pixel rows lower
+
+C74E8:10,000 life bonus
+
+C7537:back to key bitmap
+C7547:B.W = key bitmap
+C754A:skip to keys info
+C7556:A.S = num of keys
+C755D:no more keys?
+
+C75F8:Willy's posn
+C7601:B.X = 32-1
+C7608:D.B = tile_col (tiles)
+C760E:C.XS = tile_row
+C7564:A.X = key offset
+C7568:active?
+C7575:next key
+C7578:9-bit mask
+C7581:unused/inactive?
+C758F:collision phase?
+C75AB:grob offset to key
+C75BE:ST0: 0=draw, 1=erase
+C75C6:A.B = bg pixels
+C75CE:AND NOT for erase
+C75D6:OR for draw
+C75F1:loop 8 times
+
+C75F8=Check if Willy has picked up a key. Willy is 2x2 tiles so there
+C75F8=are four checks for each Willy-quadrant. Also adjusts score and
+C75F8=unlocks exit if all keys acquired.
+C761A:top left?
+C7622:top right?
+C762A:bottom left?
+C7632:bottom right?
+C7662:100 pts for key
+C7637:offset to ->mapdat
+C7640:A.A = ->mapdat+#300
+C764E:change tile to 0
+C7659:deactivate key
+
+C773E=Switch count in var5C, and locations are fixed. These only appear
+C773E=on levels 7 and 11 (0-based). If first switch, we erase the wall
+C773E=(also fixed location). Left-right guardian near there also gets
+C773E=their limits adjusted. If second switch, Kong Beast is dropped and
+C773E=bonus is earned.
+C7768:A.S = 0 by InitMap
+C776B:do switch 1
+C7782:tile row 0, col 6
+C7787:Willy not at here?
+C778A:yes, exit
+C7790:one more switch
+C77A9:erase wall in tilemap
+C77C1:swap lever
+C77D7:adj. guard. R-bound
+C77F7:erase wall
+C7806:16 pixels tall
+C780E:second switch?
+C7811:yes, service it
+C7814:nope, exit
+C7837:both done
+C783B:2000 (flipped kong)
+C784D=Reverse the switch; bitmap is loaded in C[0-7]
+
+C794D=Set up current level inside $mapdat. The first 32*16 nibs
+C794D=are for unpacked tilemap (values 0-F). Then bitmaps for each
+C794D=tile at $mapdat + #200, followed by map details starting at
+C794D=$mapdat + #300. Staging occurs at $mapdat + #400; level info
+C794D=unpacked at this address.
+C795D:B.B = current lvl
+C7966:var5C = 0
+C796E:var05 = 0
+C7976:var07 = 0
+C797E:var5E = 00
+C798A:var14 = #800 (air)
+C798E:D0 = 4 dstk skips
+C7998:A.B = max num of lvls
+C799B:make 0-based counter
+C799E:in-game max num lvls
+C79A6:if need, cap cur lvl
+C79AE=Locate map record for our level inside $mapdat
+C79AE=Record blocks all start with 3-nib offset to next map if map
+C79AE=is packed (LZ77), or #000 if map is raw data (unpacked). Data
+C79AE=(packed or raw) follows immediately after 3-nib offset
+C79B0:C.A = offset or #000
+C79B4:raw data?
+C79B9:found level?
+C79BC:check data type
+C79C1=Raw data record so no offset, check if we have correct level
+C79C1:D0 -> record
+C79C4:found level?
+C79BE:skip to next record
+C79C7:go stage if needed
+C79D5:D0 -> next record
+C79C9:unpacked lvl dat size
+C79DE=Record found, check if raw or packed. If raw data, go to
+C79DE=next phase. Otherwise unpack at $mapdat + #400
+C79E4:raw data, next phase
+C79E9:unpacked data size
+C79F0:unpack at $mapdat + #400
+C7A0D:D1 -> unpacked level data
+C7A01:A.A -> $mapdat
+C7A04:staging area offset #400
+C7A23:B.A -> $mapdat
+C7A25:compute $mapdat + #300
+C7A20:D0 -> $mapdat
+C7A2E:R0 -> level details
+C7A34=Unpack 3-bit tile-map for level into 32 x 16 tile map. Each
+C7A34=3-bit value designates a tile type, and each tile's bitmap is
+C7A34=copied to $mapdat + #200 region. D0 -> $mapdat
+C7A36:32-1 rows
+C7A41:16 columns (count up)
+C7A6D=Here we copy the tile bitmaps into $mapdat + #200. There are nine
+C7A6D=8x8 pixel bitmaps, with the 9th being the level's key. Willy's
+C7A6D=tile coords and cam coords are set as well as conveyors and ramps.
+C7A6D:16-9 bitmaps
+C7A82:skip to #300 offset
+C7A95:C.X = Willy's start posn
+C7A9D:D1 -> conveyor data
+C7AA9:A.A = $mapdat + #300 + #10
+C7AB0:var0D = start posn
+C7AB8:(36 << 6) + 16
+C7ABE:var40 = cam posn
+C7AC2:C.A = conveyor data
+C7ACA:var49 = conveyor data
+C7AD1:D0 = var4E
+C7AD4:D1 -> diagonal run
+C7AD7:var4E = anim phase = 0
+C7ADB:D0 -> $mapdat + #300 + #10
+C7ADE:A.A = ramp data
+C7AE2:$mapdat + #310 = ramp data
+C7AEC:RSTK -> $mapdat + #315
+C7AEE:go back to conveyor
+C7AF1:A.A -> $mapdat
+C7AF8:mask direction
+C7AFD:conveyor len = 0?
+C7B02:D.B = tile counter
+C7B08:C.X = offset
+C7B11:D0 -> start of conveyor
+C7B17:stamp tile as #4
+C7B29:A.A -> $mapdat
+C7B2B:D1 -> diagonal
+C7B33:D.B = len & dir bit
+C7B3B:len = 0?
+C7B43:C.X = offset
+C7B4C:D0 -> start of diag
+C7B52:D.B = tile counter
+C7B5A:assume up and left
+C7B64:up and left?
+C7B6B:up and right
+C7B72:stamp tile as #9
+C7B79:C.A -> next tile
+
+C7B8B:D0 -> $mapdat + #315
+C7B8E:D1 -> guardian data
+C7B96:D.P = 8-1 guardian records
+C7B99=Here we unpack guardian data (12 nibbles) into 16-nibble records. All
+C7B99=guardians have the same kinds of data in nibbles 0..3.
+C7B99=D0 -> $mapdat + #315; D1 -> guardian record in TILES_DAT
+C7B99=----------------------------------------------------------------------
+C7B99=Nib 0   : speed divider / active flag (0 means slot unused, F means 
+C7B99=          run every frame
+C7B99=Nib 1   : type (so far only 0, 1, and 2 implemented)
+C7B99=Nib 2-3 : sprite bank index, each frame is 16 x 16 pixels
+C7B99=          horizontal guardians that face left/right have 8 frames;
+C7B99               otherwise all guardians have 4 frames except for the
+C7B99               vertical guardians in Skylab (8 frames) and Eugene
+C7B99=          Kong Beast has 2 for standing, and 2 for falling
+C7B99=Type 0: nib4 .. nib8   (20-bits)
+C7B99=              bit0  .. bit3   row (y = row * 8)
+C7B99=              bit4  .. bit8   start column
+C7B99=              bit9  .. bit13  left bound
+C7B99=              bit14 .. bit18  right bound
+C7B99=        nib9  start state (below 8 is start frame 0-7, 4-7 face left)
+C7B99=              for 8 and above, bit 2 picks fram 7 or 0 and bit 1 is ST3
+C7B99=              ST2 set in this mode
+C7B99=Type 1: nib4 .. nib11  (32 bits)
+C7B99=              bit0  .. bit4   x column
+C7B99=              bit5  .. bit10  y/2
+C7B99=              bit11 .. bit16  ymin/2
+C7B99=              bit17 .. bit22  ymax/2
+C7B99=              bit23           start direction (down = 1 ?)
+C7B99=              bit24 .. bit27  step - 1
+C7B99=              bit28           ST2
+C7B99=              bit29           ST3
+C7B99=              bit30 .. bit31  start frame
+C7B99=Type 3: nib4 .. nib8   (20-bits)
+C7B99=              bit0  .. bit4   x
+C7B99=              bit5  .. bit7   respawn shift (x2 columns, wrap at 32)
+C7B99=              bit8  .. bit11  fall speed (px/frame)
+C7B99=              bit12 .. bit15  flags
+C7B99=----------------------------------------------------------------------
+C7B99=After unpacking, all guardians share the following 16-nibble layout
+C7B99=Nib 0   : speed divider / active flag; 0 = slot unused
+C7B99=Nib 1   : runtime flag, 0 at load
+C7B99=Nib 2   : type: 0-horizonta, 1-vertical, 2-falling
+C7B99=Nib 3-4 : sprite bank
+C7B99=Nib 5   : flags (bit0=ST2, bit1=ST3; bit3=dir/explode for t1/t2)
+C7B99=Nib 6   : animation frame
+C7B99=Nib 7-8 : x column
+C7B99=Nib 9-A : y in pixels
+C7B99=Nib B-C : T0: left bound, T1: top limit, T2: respawn shift, fall speed
+C7B99=Nib D-E : T0: right bound, T1: bot limit, T2: ?
+C7B99=Nib F   : T0: 0, T1: step-1, T2: ? 
+C7B9D:nib0 = speed / active flag
+C7BA7:nib1 = runtime flag
+C7BB0:C.P = 0-based type
+C7BB6:CS = type-0 guardian
+C7BBD=Type 0 guardian (Moves horizontally)
+C7BBD:write type, sprite index
+C7BC7:A.P = start state
+C7BCB:D1 -> nib4
+C7BD5:frame 0, ST2
+C7BE0:frame 7, ST2
+C7BF0:save flags, anim frame
+C7BEB:ST3
+C7BF7:frame 0-7, flags cleared
+C7BFD:D0 -> nib9 (y posn)
+C7C00:A.A = [col2][col1][row]
+C7C0F:C = 8*row (y pixels)
+C7C12:save y posn
+C7C15:D0 -> nib7 (x col)
+C7C18:shift off row nib
+C7C22:save 5-bit x col
+C7C37:nibB-C: 5-bit left bound
+C7C4C:nibD-E: 5-bit right bound
+C7C55:nibF: 0
+C7C5B:skip to next record
+C7C61:if done (CS) do keys
+C7C64:next guardian
+C7C6C:type 1 guardian?
+C7C6F:yes, do type 1
+C7C76=Type 1 guardian (moves vertically)
+C7C76:write type, spr index
+C7C7A:D0 -> nib7
+C7C7D:D1 -> nib4
+C7C8C:write x col
+C7C9C:C.B = y/2
+C7CA3:write y row
+C7CB6:C.B = ymin/2
+C7CBD:write top limit
+C7CD4:C.B = ymax/2
+C7CDB:write bottom limit
+C7CE3:A.P bit3=start dir
+C7CEC:C.P = [frame(2 bits)|ST3|ST2]
+C7CEF:mask out frame bits
+C7D00:bit3 = dir; C.P = flags
+C7D08:write step-1
+C7D0C:D0 -> nib5
+C7D1C:write flag nibble
+C7D1F:D0 -> next record
+C7D22:next guardian
+C7D26=Type 2 guardian (falling)
+C7D29:write type, spr index
+C7D33:D0 -> anim frame
+C7D38:init to frame 0
+C7D3C:D0 -> nib7
+C7D47:write 5-bit x col
+C7D59:D0 -> nibB
+C7D5C:write 3-bit shift
+C7D60:D0 -> nibC
+C7D67:write px/frame speed
+C7D70:write flags
+C7D74:D0 -> next redord
+C7D77:next guardian
+
+C7D7B=Key block (16 nibbles); nibble 0 = number of active keys. Here we
+C7D7B=initialize keys (up to 5 keys per level). Each key is 3 nibbles
+C7D7B=with the lower 9 bits serving as an offset into $mapdat. (A value
+C7D7B=of #200 means we have an unused slot.) Lower 5 bits for x col,
+C7D7B=next 4 bits for y row (bit placement = auto multiplication by 32)
+C7D7B:nib0 = num act. keys
+C7D80:5-1 keys
+C7D83:A.S = active keys
+C7D8F:assume empty tile
+C7D93:9-bit mask
+C7DA1:unused?
+C7DA4:yes, do next key
+C7DA6:write key data
+C7DAA:C.A -> $mapdat
+C7DAE:D0 -> row y, col x
+C7DB4:mark as tile 8
+C7DBB:active keys += 1
+C7DC7:next key
+C7DCD:save active count
+
+C7DD4=Portal data: 3 nibbles of position with lower 5 bits for x col and
+C7DD4=next 4 bits for y col (auto multiplication by 64 by virtue of its
+C7DD4=starting position in bit6 position). One tile row = 32 nibbles
+C7DD4=Afterwards, four 2-nibble exit blocks stored in var60 - var66. 
+C7DDA:A.A -> portal (tilemap)
+C7DEC:var6D = keys remaining
+C7DF0:var68 = addr of portal
+
+C7E35:D0 -> spritedat
+C7E3E:D0 -> grobdat
+C7E45:D = ->grobdat
+C7E47:var0D = Willy posn
+C7E53:A.A = y col * 256
+C7E56:C.A = x col
+C7E5B:C.A = 512*y+2*x
+C7E5D:C.A = offset to Willy
+C7E65:grob addr of Willy
+C7E68:varB0 = 16x16 holder
+C7E6C:Willy posn in grob
+
+C7E74=Make a backup of the 16x16 block in the grob where Willy is at into
+C7E74=varB0, then combine Willy's sprite with BG and write to the same
+C7E74=block. One tile row = 32 tiles wide. Each tile row is 8 pixels tall
+C7E74=and 2 nibbles wide. One tile row = 2*32*8 = 512 nibbles in size.
+C7E6F:C.S = 16 row counter
+C7E72:A.A -> Willy sprite
+C7E74:C.4 = 16 pixels of BG
+C7E78:write into buffer
+C7E7C:prep next sprite row
+C7E7F:D0 -> Willy sprite
+C7E86:16 pixels of Willy
+C7E8A:next row in spritedat
+C7E90:combine BG + sprite
+C7E94:write to grob
+C7E98:D1 -> grob_row++
+C7EA7:next row
+
+C7EAC:R0 = tiledat offset
+C7EB2:C.A = size of unpacked level
+C7EC1:D0 -> $mapdat
+C7ECD:staging area offset
+
+C8097:disable music?
+C80B9:play every other frame
+
+
+C811A=This is essentially a copy of the ROM entry =RCKBp but with without
+C811A=any INTON/INTOFF opcodes that would affect our game loop.
+C811A:B.B = sound code
+
+C81B3=Update display position within grob. Clamps the horiz. position then
+C81B3=clamps vertical position.
+C81B3=----------------------------------------------------------------------
+C81B3=Condition        New cx        Window start x     ST0
+C81B3= cx >= wx        wx            0                  0
+C81B3= cx + 31 < wx    wx - 31       31                 1
+C81B3= otherwise       unchanged     wx - cx (1-31)     1
+C81B3=----------------------------------------------------------------------
+C81B3=Note that var40 = (cy << 6) | cx and one grob row is 256/4 = 64
+C81B3=nibbles. Hence var40 is also Willy's offset from the window's top-
+C81B3=left corner: cx in nibbles (bits 0-5), cy in pixel rows (bits 6-11)
+C81B3=var40's role is to specify the margins between the screen and Willy
+C81B3=so that he will always be visible. However, those margins are over-
+C81B3=written (clamped) if it means that the viewable screen is outside of
+C81B3=the level's grob.
+C81B8:clr ST0..ST3
+C81D0:B.A = cam<->Willy offset 
+C81D6:C.A -> grobdat
+C81DD:A.A = Willy's last location
+C81E0:A.A = wo = Willy's offset
+C81E2:mask; also 64-1 (nib width)
+C81E6:A.A = wx (in nibs)
+C81EA:C.B = cx (in nibs)
+C81EE:cx >= wx ?
+C81F3:compensate 1 row
+C81F6:D.B = cam_x
+C81F9:32-1 nibbles
+C8200:cx + 31 >= wx ?
+C8203:no horiz. clamp
+C8227=Vertical clamp (camera is too "high"; move window "down" to row 0)
+C824C:1 row compensation
+C825B=Vertical clamp (camera row cannot exceed 128-SCREEN_HEIGHT)
+C825B=Value used is 256/4*(64+1) but fails to account for edge case of
+C825B=row=128-64+1. This leads to missing bottom pixel row. To fix this
+C825B=issue, use 256/4*(64+1)-1
+C825D:256*/4*(64+1)
+C8288=ST0 : 0 - scroll left, 1 - scroll right
+C8288=ST1 : 0 - scroll down, 1 - scroll up
+C8288=ST2 : horizontal step needed
+C8288=ST3 : vertical step needed
+C828D:C.A = target addr
+C8292:B.A = grob addr
+C8296:A.A = target offset
+C829F:B.A = current offset
+C82AC:D.A = Tx
+C82B5:A.A = Ty
+C82C1:C.A = Cx
+C82CC:B.A = Cy
+C82D1:Tx < Cx ?
+C82DB:C.A = dx
+C82E2:need horiz. step
+C82E7:Ty > Cy ?
+C82F1:A.A = dy
+C82F8:need vert. step
+C82FB=ST2 - horizontal step
+C82FB=  left : offset += 1 (clamp to 0-3); if 0, var2A += 1
+C82FB= right : offset -= 1 (clamp to 0-3); if 3, var2A -= 1
+C8319:step unnecessary?
+C831E:in-game BITOFFSET
+C8326:clamp to 0-3
+C8329:moving left?
+C8335:crossed nibble edge?
+C8341:var2A += 1
+C8347:moving right
+C834E:crossed nibble edge?
+C835A:var2A += 1
+C835C:update scr. addr.
+C8363:update BITOFFSET
+
+C8367=ST3 - vertical step; one row is 256/4 nibbles
+C836E:step unnecessary?
+C8373:256/4 nibs (1 row)
+C837A:scrolling down?
+C837F:scrolling up
+
+C839A:full screen (64-1)
+C83B1:win_dx < 26 tiles?
+C83C4:start 8 tiles away
+C83DA:win_dy < 13 tiles?
+C83E9:start 5 tiles above
+
+C840C=Adjusts I/O variables for proper screen positioning. Uses internal
+C840C=BITOFFSET to write to the real one.
+C8416:ignore DA19 bit
+C841B:ignore ME32 bit
+C8420:still drawing?
+C8425:in-game BITOFFSET
+C8436:at even address?
+C843D:no, add back 4 pixels
+C8446:64-34-1=29
+C844B:D1 = LINENIBS
+C8460:D1 = LINENIBS
+C8464:64-34=30
+C846D:D1 = DISP1CTL
+
+C84BC=Builds status line in soft menu buffer; draws exit location, current
+C84BC=score, and air-remaining bar
+C84CC:one already active?
+C84D1:statln: [1111][1111]
+C84D8:var35 = #ingame_score
+C84EB:D.A = %ingame_score
+C84FE:C.S = # of 1/2 scr's
+C8506:solid line, 1/2 scr
+C8509:1st half of bar
+C8510:2nd half of bar
+C851A:clear status
+C8524:more to clear?
+C8529:offset to digit 1
+C8539:16-5 (digits)
+C8543:draw score digits
+C8597:16-4 (4 rows)
+C8599:draw air remaining
+C85B2:C.S = lives left
+C85E0:assume exit up
+C85F0:not up?
+C85FE:not down?
+C8612:not right?
+C8623:must be left
+C8631:disp exit direction
+C8640:get num of lives
+
+C86DC=var5E==0 : status not updated
+C86DC=var5E<>0 : starts at #FF and is used to adjust LINECOUNT to raise
+C86DC=           and lower the status bar
+C86DC=Bit 7    : 1 = drawing      0 = done
+C86DC=Bit 6    : 1 = raise        0 = lower
+C86DC=Bit 5    : 1 = continue     0 = transition
+C86DC=Bits 0-3 : num of rows to show
+C86F3:scrH = scrH -1
+C86F6:[1111][0111]
+C86FA:switch direction?
+C86FD:yes, signal transition
+C8702:mask DA19
+C8707:mask ME32
+C8719:location of bottom of scr
+C871D:change scr size
+C872B:transitioning?
+C8730:yes, small delay
+C8732:scrH = scrH + 1
+C873C:done, clear data
+C873F:ok to do new status
+C8722: nib1  nib0
+C8726:[1001][0000]: 5-bit wait
+C8744:mask bit 7 to check carry
+C8749:decr 5-bit wait timer
+C874C:wait over; get net start
+C8759: nib1  nib0
+C875D:[1011][0111]: 7 rows
