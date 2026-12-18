@@ -94,7 +94,7 @@ values 12 nibbles wide (output: NIBHEX nnnnnnnnnnnn applied 7 times).
 The existing formats.gx, symbols.gx, and comments.gx are ROM-specific. The ones
 provided are for ROM revision R. By using:
 
-     python hp48walk.py 0 0xFFFFF
+     python hp48walk.py dis 0 0xFFFFF
 
 one can produce a disassembly of the entire ROM (revision R) with comments. Some
 of the comments were pulled from SADHP. If there is no "next" format specified,
