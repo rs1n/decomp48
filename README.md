@@ -18,7 +18,9 @@ specified in data/formats.gx for a given address/offset, it will use the
 specified format. Otherwise, it will make a guess as to whether the code at
 the current position is RPL or code. If it is unable to make a guess, it will
 prompt the user for a format after displaying a few lines of attempts in either
-mode. PC is saved if user quits and next session resumes at saved PC.
+mode. PC is saved if user quits and next session resumes at saved PC. This is
+only really useful if you have no pre-existing formats.gx file or are trying
+to decompile an HP48 object. 
 
 
 MANUALLY DISASSEMBLING AN ADDRESS RANGE
