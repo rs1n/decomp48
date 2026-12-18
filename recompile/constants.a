@@ -1,0 +1,18 @@
+* constants used in ROM source code
+=allkeys          EQU     #001FF
+=KeyCode-6        EQU     #00A83
+=AltAltAdrs       EQU     #40000
+=TicksPerMin      EQU     #78000
+=PIX5X9           EQU     #7A047
+=PIX3X5           EQU     #7C102
+=PROD_ID          EQU     #7FFBF
+
+=Port1TSTAdrs     EQU     #A0000
+=cmostest         EQU     #A5C3F
+=Port2TSTAdrs     EQU     #B0000
+=MASK64K          EQU     #E0000
+=MASK32K          EQU     #F0000
+=MASK16K          EQU     #F8000
+=MASK8K           EQU     #FC000
+=MASK4K           EQU     #FE000
+=MASK2K           EQU     #FF000
