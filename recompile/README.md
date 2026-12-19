@@ -1,4 +1,4 @@
-CREATING AN HP48 ROM FILE USING DEBUG4X
+## CREATING AN HP48 ROM FILE USING DEBUG4X
 
  1. Create a new project in DEBUG4X and name it ROM48.HPP (can use any
     name).
@@ -26,7 +26,7 @@ CREATING AN HP48 ROM FILE USING DEBUG4X
     the ROM file will be in the file named ROM48.O (512Kb)
 
 
-TROUBLESHOOTING
+## TROUBLESHOOTING
 
  *  The only permissable error in the ROM48.L file is:
 
